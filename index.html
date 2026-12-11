@@ -1,85 +1,111 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>WardWatch – Bed Map</title>
-<meta name="claude:search" content="WardWatch is a 74-bed quarantine ward dashboard. A colour-coded bed map shows temperature status per room; nurses record temperatures, doctors log visits, admins discharge fever-free patients and track the 15% mortality benchmark.">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>WardWatch – Quarantine Centre Management</title>
+<meta name="claude:search" content="WardWatch is a sign-in protected quarantine centre manager for 74 beds. Nurses add patients and record temperatures, doctors log visits and outcomes, admins discharge cured patients, track the 15% mortality benchmark and review an audit log.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#0e1620;--pn:#15212e;--bd:#24364a;--tx:#e6eef7;--mu:#8aa0b6;--ac:#38bdf8;--rd:#f43f5e;--gr:#22c55e;--am:#f59e0b;--pd:#334659;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef3f8;--pn:#fff;--bd:#d3dde8;--tx:#10202f;--mu:#5b7189;--ac:#0369a1;--pd:#cbd7e3}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;padding:12px;max-width:980px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-h1{font:800 20px ui-monospace,monospace;letter-spacing:2px;margin:0}h1 span{color:var(--ac)}
-button,input{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:7px 12px;cursor:pointer}
-input{cursor:text}button.on,button.p{background:var(--ac);color:#04121c;border-color:var(--ac);font-weight:700}button:disabled{opacity:.35;cursor:not-allowed}
-.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}
-.box{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:10px}.n{font:700 24px ui-monospace,monospace}.mu{color:var(--mu);font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px;margin:8px 0}
-.t{border-radius:10px;padding:6px 4px;border:2px solid transparent;background:var(--pd);text-align:center;font:600 12px ui-monospace,monospace;line-height:1.3;color:var(--tx)}
-.t.f{background:var(--rd);color:#fff}.t.o{background:var(--gr);color:#04140a}.t.rdy{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.t.sel{outline:3px solid var(--am)}.t small{display:block;font-weight:400;opacity:.9}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
-.alert{padding:9px 12px;border-radius:8px;background:var(--rd);color:#fff;margin-bottom:8px}.ok{background:var(--gr);color:#04140a}
-.bars{display:flex;gap:4px;align-items:flex-end;height:60px;margin:8px 0}.bars div{width:22px;border-radius:3px 3px 0 0;background:var(--gr);font-size:9px;text-align:center;color:#04140a}.bars .f{background:var(--rd);color:#fff}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
-</style></head><body>
-<header><h1>WARD<span>WATCH</span></h1><div class="row" id="tabs"></div></header>
-<div id="msg"></div><div id="app"></div>
+<style>:root{--bg:#f1f5f9;--pn:#fff;--bd:#e2e8f0;--tx:#0f172a;--mu:#64748b;--ac:#0b6bcb;--ab:#fff;--rd:#e11d48;--gr:#16a34a;--am:#d97706;--pd:#dbe4ee;--tg:#052e16;--sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1220;--pn:#121c2c;--bd:#223148;--tx:#e8eef6;--mu:#8ea2b8;--ac:#4cc3f5;--ab:#04121c;--pd:#2c3e54;--tg:#04140a;--sh:0 1px 2px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.top{background:var(--pn);border-bottom:1px solid var(--bd);box-shadow:var(--sh);padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.brand{font:800 17px ui-monospace,monospace;letter-spacing:2.5px;display:flex;align-items:center;gap:9px}.brand span{color:var(--ac)}
+.logo{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--ac);color:var(--ab);display:grid;place-items:center;font-size:15px;letter-spacing:0}
+.sp{margin-left:auto}main{max-width:1040px;margin:auto;padding:20px 16px 40px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:14px}.hd h2{margin:0;font-size:22px;letter-spacing:-.3px}
+button,input{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--bd);border-radius:9px;padding:8px 14px;cursor:pointer;transition:.15s}
+input{cursor:text}input:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button:hover:not(:disabled){border-color:var(--ac)}button.on,button.p{background:var(--ac);color:var(--ab);border-color:var(--ac);font-weight:600}button.p:hover:not(:disabled){filter:brightness(1.08)}button:disabled{opacity:.4;cursor:not-allowed}
+.nav button{border:0;background:none;color:var(--mu);font-weight:500}.nav button.on{background:var(--ac);color:var(--ab)}
+.chip{font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 10px;border-radius:99px;background:var(--pd);text-transform:uppercase}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.box{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--sh)}.strip .box{margin:0;border-left:4px solid var(--ac)}.strip .box:nth-child(2){border-left-color:var(--am)}.strip .box:nth-child(3){border-left-color:var(--pd)}.strip .box:nth-child(4){border-left-color:var(--gr)}.strip .box:nth-child(5){border-left-color:var(--rd)}
+.n{font:700 26px ui-monospace,monospace;margin-top:2px}.mu{color:var(--mu);font-size:12px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sb{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:10px 0 14px}
+.t{border-radius:12px;padding:8px 4px;border:2px solid transparent;background:var(--pd);text-align:center;font:600 12px ui-monospace,monospace;line-height:1.35;box-shadow:var(--sh)}.t:hover{transform:translateY(-2px)}
+.t.f{background:var(--rd);color:#fff}.t.o{background:var(--gr);color:var(--tg)}.t.rdy{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.t.sel{outline:3px solid var(--am)}.t small{display:block;font-weight:400;opacity:.9}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--mu)}.leg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.alert{padding:11px 14px;border-radius:10px;background:var(--rd);color:#fff;margin-bottom:12px;font-weight:500}.ok{background:var(--gr);color:var(--tg)}.alert button{margin-left:6px;padding:4px 12px}
+.pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid currentColor}.pill.r{color:var(--rd)}.pill.g{color:var(--gr)}.pill.m{color:var(--mu)}
+.bars{display:flex;gap:5px;align-items:flex-end;height:68px;margin:10px 0}.bars div{width:26px;border-radius:4px 4px 0 0;background:var(--gr);font-size:9px;text-align:center;color:var(--tg)}.bars .f{background:var(--rd);color:#fff}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--bd);font-size:13px}th{color:var(--mu);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}tr[data-a]{cursor:pointer}tbody tr:hover{background:var(--bg)}
+.login{max-width:400px;margin:8vh auto;padding:0 16px}.login .box{padding:20px}.login input{width:100%;margin:6px 0}.cred{font-size:12px;color:var(--mu);line-height:1.8}
+.scroll{overflow-x:auto}
+.t{display:block;width:100%;background:var(--pn);border:2px solid var(--bd);color:var(--pd);border-radius:14px;padding:8px 6px}
+.t.f{background:var(--pn);color:var(--rd);border-color:var(--rd)}.t.o{background:var(--pn);color:var(--gr);border-color:var(--bd)}
+.t.rdy{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}.t b{display:block;color:var(--tx);font-size:13px;margin-top:2px}.t small{color:var(--mu);opacity:1}
+.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.wing{margin:10px 0 0;font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between;border-bottom:2px solid var(--bd);padding-bottom:6px}
+</style></head><body><div id="root"></div>
 <script>
-const FT=38,CAP=74,day=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)},TODAY=day(0);
-let S,role='nurse',sel=null;
+const FT=38,CAP=74,iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),day=o=>{const d=new Date();d.setDate(d.getDate()+o);return iso(d)},TODAY=day(0);
+const USERS=[{u:'nurse1',p:'nurse123',role:'nurse',name:'Nurse Priya'},{u:'doctor1',p:'doctor123',role:'doctor',name:'Dr. Mehta'},{u:'admin1',p:'admin123',role:'admin',name:'Admin Rao'}];
+const PERM={nurse:['temp','add'],doctor:['visit','dead'],admin:['add','dis','audit','reset']};
+const NEED={rec:'temp',quick:'temp',admit:'add',visit:'visit',dead:'dead',dis:'dis',reset:'reset',audit:'audit'};
 const FN=['Aarav','Diya','Kabir','Meera','Rohan','Isha','Vikram','Anaya','Arjun','Sana','Neil','Tara','Dev','Riya','Yash'],LN=['Shah','Patil','Khan','Iyer','Nair','Gupta','Joshi','Mehta','Singh','Rao'];
-const R=n=>Math.floor(Math.random()*n);
 function seed(){let id=1,ps=[];
-for(let r=1;r<=CAP;r++){const age=1+R(8),clean=r%6==0,temps=[];
-for(let k=age;k>=1;k--)temps.push({date:day(-k),t:+((clean&&k<=3)?36.6+R(5)/10:(k>4?38.4+R(20)/10:37+R(30)/10)).toFixed(1)});
-const tt=r%2==0;if(tt)temps.push({date:TODAY,t:+(clean?36.8:37.2+R(25)/10).toFixed(1)});
-ps.push({id:id++,name:FN[R(15)]+' '+LN[R(10)],room:r,temps,visits:tt&&r%4==0?[TODAY]:[],status:'admitted'})}
-for(let i=0;i<24;i++)ps.push({id:id++,name:'Past patient',room:null,temps:[],visits:[],status:i<4?'deceased':'discharged'});
-return{ps,next:id}}
-try{S=JSON.parse(localStorage.getItem('ww'))}catch(e){}if(!S)S=seed();
-const save=()=>{try{localStorage.setItem('ww',JSON.stringify(S))}catch(e){}};
-const act=()=>S.ps.filter(p=>p.status=='admitted'),tt=p=>p.temps.filter(x=>x.date==TODAY).pop();
+for(let r=1;r<=CAP;r++){const clean=r%6==0;let age=1+(r*3)%8;if(clean&&age<4)age=4;const temps=[];
+for(let k=age;k>=1;k--){let t;if(clean)t=k<=3?36.5+((r+k)%5)/10:38.3+((r+k)%15)/10;else t=k>4?38.3+((r*k)%15)/10:37+((r*7+k*3)%30)/10;temps.push({date:day(-k),t:+t.toFixed(1)})}
+const tod=r%2==0;if(tod)temps.push({date:day(0),t:+(clean?36.8:37.2+(r%25)/10).toFixed(1)});
+ps.push({id:id++,name:FN[r%15]+' '+LN[(r*3)%10],room:r,temps,visits:tod&&r%4==0?[TODAY]:[],status:'admitted'})}
+for(let i=0;i<200;i++)ps.push({id:id++,name:'Past patient',room:null,temps:[],visits:[],status:i<28?'deceased':'discharged'});
+return{ps,next:id,audit:[]}}
+let S,U=null,view='map',sel=null,q='',pend=null,force=false,K,ID;
+try{S=JSON.parse(localStorage.getItem('ww3'))}catch(e){}if(!S)S=seed();
+try{const s=JSON.parse(sessionStorage.getItem('ws'));U=USERS.find(x=>x.u==s)||null}catch(e){}
+const save=()=>{try{localStorage.setItem('ww3',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const can=a=>!!U&&PERM[U.role].includes(a),act=()=>S.ps.filter(p=>p.status=='admitted'),tt=p=>p.temps.filter(x=>x.date==TODAY).pop();
 const ready=p=>{const o=tt(p)?0:1;for(let k=o;k<o+3;k++){const x=p.temps.filter(t=>t.date==day(-k));if(!x.length||x.some(t=>t.t>=FT))return false}return true};
-const msg=(t,bad)=>{document.getElementById('msg').innerHTML=t?`<div class="alert ${bad?'':'ok'}">${t}</div>`:''};
-function tile(p){const t=tt(p),c=t?(t.t>=FT?'f':'o'):'';return `<button class="t ${c} ${ready(p)?'rdy':''} ${sel==p.id?'sel':''}" data-a="sel" data-id="${p.id}">${p.room}<small>${t?t.t:'—'}</small><small>${p.visits.includes(TODAY)?'✓ seen':'·'}</small></button>`}
-function panel(){const p=S.ps.find(x=>x.id==sel&&x.status=='admitted');if(!p)return '<div class="box mu">Tap a room on the bed map to open the patient.</div>';
-const t=tt(p),seen=p.visits.includes(TODAY);
-const bars=p.temps.slice(-7).map(x=>`<div class="${x.t>=FT?'f':''}" style="height:${Math.max(8,(x.t-35)*11)}px">${x.t}</div>`).join('');
-let a='';
-if(role=='nurse')a=`<input id="tv" type="number" step="0.1" placeholder="°C" style="width:90px"> <button class="p" data-a="rec" data-id="${p.id}">${t?'Correct reading':'Record temp'}</button>`;
-if(role=='doctor')a=`${t?'':'<span class="mu">Waiting for nurse reading · </span>'}<button class="p" data-a="visit" data-id="${p.id}" ${!t||seen?'disabled':''}>${seen?'Visited today':'Log visit'}</button> <button data-a="dead" data-id="${p.id}">Mark deceased</button>`;
-if(role=='admin')a=`<button class="p" data-a="dis" data-id="${p.id}">Discharge</button> ${ready(p)?'':'<span class="mu">Criterion not met – override needed</span>'}`;
-return `<div class="box"><div class="row sp"><b>Room ${p.room} · ${p.name}</b><span class="mu">${ready(p)?'Ready: 3 fever-free days':t?(t.t>=FT?'Fever today':'Afebrile today'):'Temp pending'}</span></div><div class="bars">${bars||'<span class=mu>No readings yet</span>'}</div><div class="mu" style="margin-bottom:8px">Readings: ${p.temps.map(x=>x.date.slice(5)+' '+x.t+'°').join(' · ')||'none'} · Doctor visits logged: ${p.visits.length}</div><div class="row">${a}</div></div>`}
-function render(){const a=act(),pend=a.filter(p=>!tt(p)).length,unseen=a.filter(p=>!p.visits.includes(TODAY)).length,rd=a.filter(ready),d=S.ps.filter(p=>p.status=='deceased').length,ds=S.ps.filter(p=>p.status=='discharged').length,m=(d+ds)?d/(d+ds)*100:0;
-document.getElementById('tabs').innerHTML=['nurse','doctor','admin'].map(r=>`<button class="${role==r?'on':''}" data-a="role" data-id="${r}">${r}</button>`).join('')+'<button data-a="reset">Reset</button>';
-let h=`<div class="strip"><div class="box"><div class="mu">Occupancy</div><div class="n">${a.length}/${CAP}</div></div><div class="box"><div class="mu">Temps pending</div><div class="n">${pend}</div></div><div class="box"><div class="mu">Not yet seen</div><div class="n">${unseen}</div></div><div class="box"><div class="mu">Ready to discharge</div><div class="n">${rd.length}</div></div>`;
-if(role=='admin')h+=`<div class="box"><div class="mu">Mortality (limit 15%)</div><div class="n" style="color:var(${m>15?'--rd':'--gr'})">${m.toFixed(1)}%</div></div>`;
-h+='</div>';if(role=='admin'&&m>15)h+='<div class="alert">Mortality exceeds the 15% benchmark.</div>';
-if(role=='admin')h+=`<div class="box row" style="margin-bottom:8px"><b>Admit</b><input id="an" placeholder="Patient name"><button class="p" data-a="admit">Admit</button>${a.length>=CAP?'<span style="color:var(--rd)">Centre full</span>':''}<span class="mu">Success rate ${(100-m).toFixed(1)}% · ${ds} discharged · ${d} deceased</span></div>`;
-if(role=='nurse')h+=`<div class="box row" style="margin-bottom:8px"><b>Quick entry</b><input id="qr" type="number" placeholder="Room no." style="width:100px"><input id="qt" type="number" step="0.1" placeholder="Temp °C" style="width:100px"><button class="p" data-a="quick">Record temperature</button></div><div class="box row" style="margin-bottom:8px"><b>Add patient</b><input id="an" placeholder="Patient name"><button class="p" data-a="admit">Add patient</button><span class="mu">Gets the first free room, then record their temperature</span></div>`;
-if(role=='doctor'){const w=a.filter(p=>tt(p)&&!p.visits.includes(TODAY));h+=`<div class="box" style="margin-bottom:8px"><b>Doctor worklist: temperature recorded, not yet visited (${w.length})</b>`+(w.map(p=>`<div class="row sp" style="margin-top:6px"><span>Room ${p.room} · ${p.name} · ${tt(p).t} °C</span><span><button class="p" data-a="visit" data-id="${p.id}">Log visit</button> <button data-a="dead" data-id="${p.id}">Mark deceased</button></span></div>`).join('')||'<div class="mu">All measured patients have been seen.</div>')+`</div>`}
-if(role=='admin'){h+=`<div class="box" style="margin-bottom:8px"><b>Ready for discharge (${rd.length})</b>`+(rd.map(p=>`<div class="row sp" style="margin-top:6px"><span>Room ${p.room} · ${p.name} · 3+ fever-free days</span><button class="p" data-a="dis" data-id="${p.id}">Discharge</button></div>`).join('')||'<div class="mu">No patients meet the criterion yet.</div>')+`</div>`}
-h+=`<div class="leg"><span><i style="background:var(--pd)"></i>Temp pending</span><span><i style="background:var(--gr)"></i>Afebrile</span><span><i style="background:var(--rd)"></i>Fever</span><span><i style="border:2px solid var(--ac)"></i>Ready to discharge</span></div><div class="grid">${a.sort((x,y)=>x.room-y.room).map(tile).join('')}</div>`+panel();
-document.getElementById('app').innerHTML=h}
-let pend=null,force=false,K,ID;const ask=t=>{if(force)return true;pend={k:K,id:ID};document.getElementById('msg').innerHTML='<div class="alert">'+t+' <button data-a="yes">Confirm</button> <button data-a="no">Cancel</button></div>';return false};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;let k=b.dataset.a,id=b.dataset.id;force=false;if(k=='no'){pend=null;msg('');return}if(k=='yes'){if(!pend)return;k=pend.k;id=pend.id;pend=null;force=true;msg('')}K=k;ID=id;const confirm=ask,p=S.ps.find(x=>x.id==id);
-if(k=='role'){role=id;sel=null;msg('')}
+const log=(a,d)=>{S.audit.unshift({ts:new Date().toLocaleString(),user:U.name,role:U.role,a,d});S.audit=S.audit.slice(0,100)};
+let FL='';const msg=(t,bad)=>{FL=t?`<div class="alert ${bad?'':'ok'}">${t}</div>`:'';const m=document.getElementById('msg');if(m)m.innerHTML=FL};
+const ask=t=>{if(force)return true;pend={k:K,id:ID};document.getElementById('msg').innerHTML=`<div class="alert">${t} <button data-a="yes">Confirm</button> <button data-a="no">Cancel</button></div>`;return false};
+const BED='<svg viewBox="0 0 64 50" width="100%" aria-hidden="true"><rect x="1" y="6" width="6" height="34" rx="2" fill="#475569"/><rect x="7" y="16" width="54" height="22" rx="5" fill="currentColor"/><rect x="10" y="19" width="14" height="16" rx="6" fill="#fff" opacity=".92"/><circle cx="17" cy="27" r="4.5" fill="#f1c9a5"/><rect x="27" y="16" width="34" height="22" rx="4" fill="#000" opacity=".16"/><rect x="3" y="40" width="4" height="8" rx="1" fill="#475569"/><rect x="57" y="38" width="4" height="10" rx="1" fill="#475569"/></svg>';
+const tile=p=>{const t=tt(p),c=t?(t.t>=FT?'f':'o'):'';return `<button class="t ${c} ${ready(p)?'rdy':''} ${sel==p.id?'sel':''}" data-a="sel" data-id="${p.id}">${BED}<b>Bed ${p.room}</b><small>${t?t.t+' °C':'No temp'}</small><small>${p.visits.includes(TODAY)?'✓ Seen':'Not seen'}</small></button>`};
+const W=(n,f)=>{const l=act().filter(f).sort((x,y)=>x.room-y.room);return `<div class="wing"><span>Ward ${n}</span><span>${l.length} patients</span></div><div class="grid">${l.map(tile).join('')}</div>`};
+const status=p=>{const t=tt(p);return t?(t.t>=FT?'<span class="pill r">Fever</span>':'<span class="pill g">Afebrile</span>'):'<span class="pill m">Temp pending</span>'};
+function panel(){const p=S.ps.find(x=>x.id==sel&&x.status=='admitted');if(!p)return '<div class="box mu">Select a room to open the patient record.</div>';
+const t=tt(p),seen=p.visits.includes(TODAY),bars=p.temps.slice(-7).map(x=>`<div class="${x.t>=FT?'f':''}" style="height:${Math.max(8,(x.t-35)*11)}px">${x.t}</div>`).join('');
+let a='';if(can('temp'))a+=`<input id="tv" type="number" step="0.1" placeholder="°C" style="width:90px"> <button class="p" data-a="rec" data-id="${p.id}">${t?'Correct reading':'Record temp'}</button> `;
+if(can('visit'))a+=`<button class="p" data-a="visit" data-id="${p.id}" ${!t||seen?'disabled':''}>${seen?'Visited today':'Log visit'}</button> ${t?'':'<span class="mu">Awaiting nurse reading</span> '}`;
+if(can('dead'))a+=`<button data-a="dead" data-id="${p.id}">Mark deceased</button> `;
+if(can('dis'))a+=`<button class="p" data-a="dis" data-id="${p.id}">Discharge</button>${ready(p)?'':' <span class="mu">Criterion not met – override needed</span>'}`;
+return `<div class="box"><div class="row sb"><b>Room ${p.room} · ${esc(p.name)}</b><span>${ready(p)?'<span class="pill g">Ready: 3 fever-free days</span>':status(p)}</span></div><div class="bars">${bars||'<span class="mu">No readings yet</span>'}</div><div class="mu" style="margin-bottom:8px">Readings: ${p.temps.map(x=>x.date.slice(5)+' '+x.t+'°').join(' · ')||'none'} · Visits logged: ${p.visits.length}</div><div class="row">${a||'<span class="mu">View only</span>'}</div></div>`}
+function tbody(){const k=q.toLowerCase();return act().filter(p=>!k||p.name.toLowerCase().includes(k)||String(p.room)==k).sort((a,b)=>a.room-b.room).map(p=>`<tr data-a="open" data-id="${p.id}"><td>${p.room}</td><td>${esc(p.name)}</td><td>${tt(p)?tt(p).t+' °C':'—'}</td><td>${status(p)}</td><td>${p.visits.includes(TODAY)?'Seen':'Not seen'}</td><td>${ready(p)?'Ready':''}</td></tr>`).join('')}
+function login(){document.getElementById('root').innerHTML=`<div class="login"><div class="brand" style="justify-content:center;margin-bottom:14px;font-size:20px"><i class="logo">✚</i>WARD<span>WATCH</span></div><p class="mu" style="text-align:center;margin:-4px 0 16px">Quarantine centre management</p><div class="box"><b style="font-size:16px">Sign in</b><div id="msg" style="margin-top:8px"></div><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password"><button class="p" style="width:100%" data-a="login">Sign in</button></div><div class="box cred"><b>Demo accounts</b><br>nurse1 / nurse123 · Nurse<br>doctor1 / doctor123 · Doctor<br>admin1 / admin123 · Admin<br>Demo only. A real system would verify credentials on a server.</div></div>`}
+function app(){const a=act(),pend_=a.filter(p=>!tt(p)).length,rd=a.filter(ready),d=S.ps.filter(p=>p.status=='deceased').length,ds=S.ps.filter(p=>p.status=='discharged').length,m=(d+ds)?d/(d+ds)*100:0,nav=[['map','Bed map'],['list','Patients']].concat(can('audit')?[['audit','Audit log']]:[]);
+let h=`<div class="top"><span class="brand"><i class="logo">✚</i>WARD<span>WATCH</span></span><span class="nav row">${nav.map(n=>`<button class="${view==n[0]?'on':''}" data-a="view" data-id="${n[0]}">${n[1]}</button>`).join('')}</span><span class="sp row"><span>${esc(U.name)}</span><span class="chip">${U.role}</span><button data-a="logout">Sign out</button></span></div><main><div class="hd"><h2>${{map:'Ward overview',list:'Patient register',audit:'Audit log'}[view]}</h2><span class="mu">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span></div><div class="strip"><div class="box"><div class="mu">Occupancy</div><div class="n">${a.length}/${CAP}</div></div><div class="box"><div class="mu">Temps pending</div><div class="n">${pend_}</div></div><div class="box"><div class="mu">Not yet seen</div><div class="n">${a.filter(p=>!p.visits.includes(TODAY)).length}</div></div><div class="box"><div class="mu">Ready to discharge</div><div class="n">${rd.length}</div></div>`;
+if(can('dis'))h+=`<div class="box"><div class="mu">Mortality (limit 15%)</div><div class="n" style="color:var(${m>15?'--rd':'--gr'})">${m.toFixed(1)}%</div><div class="mu">${d} of ${d+ds} outcomes</div></div>`;
+h+='</div><div id="msg">'+FL+(!FL&&can('dis')&&m>15?'<div class="alert">Mortality exceeds the 15% benchmark.</div>':'')+'</div>';
+if(view=='map'){
+if(can('temp'))h+=`<div class="box row"><b>Quick entry</b><input id="qr" type="number" placeholder="Room no." style="width:100px"><input id="qt" type="number" step="0.1" placeholder="Temp °C" style="width:100px"><button class="p" data-a="quick">Record temperature</button></div>`;
+if(can('add'))h+=`<div class="box row"><b>Add patient</b><input id="an" placeholder="Patient name"><button class="p" data-a="admit">Add patient</button><span class="mu">Gets the first free room${a.length>=CAP?' – centre is full':''}</span></div>`;
+if(can('visit')){const w=a.filter(p=>tt(p)&&!p.visits.includes(TODAY));h+=`<div class="box"><b>Doctor worklist (${w.length})</b><div class="mu">Temperature recorded, not yet visited</div>`+(w.map(p=>`<div class="row sb" style="margin-top:6px"><span>Room ${p.room} · ${esc(p.name)} · ${tt(p).t} °C</span><span><button class="p" data-a="visit" data-id="${p.id}">Log visit</button> <button data-a="dead" data-id="${p.id}">Mark deceased</button></span></div>`).join('')||'<div class="mu">All measured patients have been seen.</div>')+'</div>'}
+if(can('dis'))h+=`<div class="box"><b>Ready for discharge (${rd.length})</b>`+(rd.map(p=>`<div class="row sb" style="margin-top:6px"><span>Room ${p.room} · ${esc(p.name)} · 3+ fever-free days</span><button class="p" data-a="dis" data-id="${p.id}">Discharge</button></div>`).join('')||'<div class="mu">No patients meet the criterion yet.</div>')+'</div>';
+h+=`<div class="leg"><span><i style="background:var(--pd)"></i>Temp pending</span><span><i style="background:var(--gr)"></i>Afebrile</span><span><i style="background:var(--rd)"></i>Fever</span><span><i style="border:2px solid var(--ac)"></i>Ready to discharge</span></div>${W('A',x=>x.room<=37)}${W('B',x=>x.room>37)}`+panel()}
+if(view=='list')h+=`<div class="box"><input id="q" placeholder="Search name or room" value="${esc(q)}" style="width:100%;margin-bottom:8px"><div class="scroll"><table><thead><tr><th>Room</th><th>Name</th><th>Today</th><th>Status</th><th>Doctor</th><th>Discharge</th></tr></thead><tbody id="tb">${tbody()}</tbody></table></div></div>`;
+if(view=='audit'&&can('audit'))h+=`<div class="box"><b>Audit log</b> <button data-a="reset" style="float:right">Reset demo data</button><div class="scroll"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>${S.audit.map(x=>`<tr><td>${esc(x.ts)}</td><td>${esc(x.user)} (${x.role})</td><td>${esc(x.a)}</td><td>${esc(x.d)}</td></tr>`).join('')||'<tr><td colspan=4 class="mu">No activity yet.</td></tr>'}</tbody></table></div></div>`;
+document.getElementById('root').innerHTML=h+'</main>'}
+const render=()=>U?app():login();
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;document.getElementById('tb').innerHTML=tbody()}});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='lp')document.querySelector('[data-a=login]').click()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;let k=b.dataset.a,id=b.dataset.id;force=false;
+if(k=='no'){pend=null;return msg('')}if(k=='yes'){if(!pend)return;k=pend.k;id=pend.id;pend=null;force=true;msg('')}K=k;ID=id;
+if(k=='login'){const u=USERS.find(x=>x.u==document.getElementById('lu').value.trim()&&x.p==document.getElementById('lp').value);if(!u)return msg('Incorrect username or password.',1);U=u;try{sessionStorage.setItem('ws',JSON.stringify(u.u))}catch(e){}view='map';sel=null;msg('');log('Sign in',u.role);save();return render()}
+if(!U)return;const confirm=ask,p=S.ps.find(x=>x.id==id);
+if(NEED[k]&&!can(NEED[k])){log('Access denied',k);save();return msg('Access denied: '+U.role+' accounts cannot perform this action.',1)}
+if(k=='logout'){log('Sign out','');save();U=null;msg('');try{sessionStorage.removeItem('ws')}catch(e){}return render()}
+else if(k=='view'){view=id;msg('')}
 else if(k=='sel'){sel=+id;msg('')}
-else if(k=='reset'){if(!confirm('Reset demo data?'))return;S=seed();sel=null;msg('')}
-else if(k=='rec'){const v=parseFloat(document.getElementById('tv').value);
+else if(k=='open'){sel=+id;view='map'}
+else if(k=='reset'){if(!confirm('Reset all demo data and the audit log?'))return;S=seed();sel=null;log('Reset','demo data')}
+else if(k=='rec'||k=='quick'){let t=p,v;if(k=='quick'){t=act().find(x=>x.room==parseInt(document.getElementById('qr').value));v=parseFloat(document.getElementById('qt').value);if(!t)return msg('No active patient in that room (1–74).',1)}else v=parseFloat(document.getElementById('tv').value);
 if(isNaN(v)||v<34||v>43)return msg('Enter a temperature between 34.0 and 43.0 °C.',1);
-if(tt(p)&&!confirm('Already recorded today ('+tt(p).t+' °C). Replace as a correction?'))return;
+if(tt(t)&&!confirm('Already recorded today ('+tt(t).t+' °C). Replace as a correction?'))return;
 if(v>=41&&!confirm(v+' °C is critically high. Confirm reading?'))return;
-p.temps=p.temps.filter(x=>x.date!=TODAY);p.temps.push({date:TODAY,t:v});msg('Saved '+v+' °C for room '+p.room+(v>=FT?' – fever flagged.':'.'))}
-else if(k=='quick'){const q=act().find(x=>x.room==parseInt(document.getElementById('qr').value)),v=parseFloat(document.getElementById('qt').value);
-if(!q)return msg('No active patient in that room (1–74).',1);
-if(isNaN(v)||v<34||v>43)return msg('Enter a temperature between 34.0 and 43.0 °C.',1);
-if(tt(q)&&!confirm('Already recorded today ('+tt(q).t+' °C). Replace as a correction?'))return;
-if(v>=41&&!confirm(v+' °C is critically high. Confirm reading?'))return;
-q.temps=q.temps.filter(x=>x.date!=TODAY);q.temps.push({date:TODAY,t:v});sel=q.id;msg('Saved '+v+' °C for room '+q.room+(v>=FT?' – fever flagged.':'.'))}
-else if(k=='visit'){if(!tt(p))return msg('No temperature recorded today.',1);p.visits.push(TODAY);msg('Visit logged for room '+p.room+'.')}
-else if(k=='dead'){if(!confirm('Mark '+p.name+' as deceased? This is final.'))return;p.status='deceased';p.room=null;sel=null;msg('Outcome recorded.')}
-else if(k=='dis'){if(!ready(p)&&!confirm('3-day no-fever criterion not met. Discharge anyway?'))return;p.status='discharged';p.room=null;sel=null;msg('Discharged. Room freed.')}
+t.temps=t.temps.filter(x=>x.date!=TODAY);t.temps.push({date:TODAY,t:v});sel=t.id;log('Temperature','Room '+t.room+': '+v+' °C');msg('Saved '+v+' °C for room '+t.room+(v>=FT?' – fever flagged.':'.'))}
+else if(k=='visit'){if(!tt(p))return msg('Cannot log a visit: no temperature recorded today.',1);if(p.visits.includes(TODAY))return msg('Visit already logged today.',1);p.visits.push(TODAY);log('Doctor visit','Room '+p.room);msg('Visit logged for room '+p.room+'.')}
+else if(k=='dead'){if(!confirm('Mark '+esc(p.name)+' as deceased? This is final.'))return;p.status='deceased';log('Deceased','Room '+p.room+' '+p.name);p.room=null;sel=null;msg('Outcome recorded.')}
+else if(k=='dis'){if(!ready(p)&&!confirm('3-day no-fever criterion not met. Discharge anyway?'))return;p.status='discharged';log('Discharge','Room '+p.room+' '+p.name);p.room=null;sel=null;msg('Discharged. Room freed.')}
 else if(k=='admit'){const n=document.getElementById('an').value.trim(),used=new Set(act().map(x=>x.room)),fr=[...Array(CAP)].map((_,i)=>i+1).find(r=>!used.has(r));
-if(!n)return msg('Enter a name.',1);if(!fr)return msg('Centre is full (74/74). Discharge someone first.',1);
-S.ps.push({id:S.next,name:n,room:fr,temps:[],visits:[],status:'admitted'});sel=S.next++;msg(n+' admitted to room '+fr+'.')}
+if(!n)return msg('Enter the patient name.',1);if(!fr)return msg('Centre is full (74/74). Discharge a patient first.',1);
+S.ps.push({id:S.next,name:n,room:fr,temps:[],visits:[],status:'admitted'});sel=S.next++;log('Admit','Room '+fr+' '+n);msg(esc(n)+' added to room '+fr+'.')}
 save();render()});
 render();
 </script></body></html>
